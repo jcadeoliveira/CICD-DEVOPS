@@ -12,7 +12,9 @@ hello_job:
 
 deploy_job:
   stage: deploy
-  image: bitnami/kubectl:latest
+  image:
+    name: bitnami/kubectl:latest
+    entrypoint: [""]
   tags:
     - deploy
   script:
