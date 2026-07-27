@@ -1,10 +1,8 @@
-stages:
-  - test
-
 hello_job:
   stage: test
   image: alpine:latest
+  tags:
+    - build   
   script:
     - echo "Rodando via GitLab Runner no worker-1!"
     - uname -a
-    - cat /etc/os-release
