@@ -1,4 +1,3 @@
-
 criar_imagens:
   stage: build
   tags:
