@@ -1,16 +1,30 @@
 criar_imagens:
   stage: build
+  image: docker:24-cli          # imagem onde o SCRIPT do job roda (só tem o cliente docker, sem daemon)
+  services:
+    - docker:24-dind            # sobe um segundo container ao lado, com um daemon Docker de verdade (dind = docker-in-docker)
+  variables:
+    DOCKER_HOST: tcp://docker:2375   # diz pro cliente docker onde está esse daemon
+    DOCKER_TLS_CERTDIR: ""           # desativa TLS entre eles (simplifica, ok pra ambiente de lab)
   tags:
-  - build
+    - build
   script:
-    - docker build -t jcadeoliveira/local-runner:1.0 app/.
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin   # login no Docker Hub (obrigatório antes do push)
+    - docker build -t jcadeoliveira/local-runner:1.0 local-runner/app/               # caminho corrigido: sempre relativo à raiz do repo
     - docker push jcadeoliveira/local-runner:1.0
 
 executar_imagens:
   stage: deploy
   needs:
     - criar_imagens
+  image: docker:24-cli          # precisa repetir aqui — cada job roda isolado, não herda nada do job anterior
+  services:
+    - docker:24-dind            # idem: precisa do próprio daemon, o do job de build já foi destruído
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
   tags:
     - build
   script:
-    - docker run -dti --name webserver -p 80:80 jcadeoliveira/local-runner:1.0
+    - docker rm -f webserver || true                                    # remove container antigo se existir (senão falha ao rodar de novo)
+    - docker run -d --name webserver -p 8081:80 jcadeoliveira/local-runner:1.0
