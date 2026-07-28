@@ -1,0 +1,20 @@
+stages:
+  - build
+  - deploy
+
+criar_imagens:
+  stage: build
+  tags:
+  - build
+  script:
+    - docker build -t jcadeoliveira/local-runner:1.0 app/.
+    - docker push jcadeoliveira/local-runner:1.0
+
+executar_imagens:
+  stage: deploy
+  needs:
+    - criar_imagens
+  tags:
+    - build
+  script:
+    - docker run -dti --name webserver -p 80:80 jcadeoliveira/local-runner:1.0
