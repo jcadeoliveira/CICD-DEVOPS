@@ -4,6 +4,7 @@ include:
 stages:
   - test
   - deploy
+  - build
 
 hello_job:
   stage: test
