@@ -1,6 +1,3 @@
-stages:
-  - build
-  - deploy
 
 criar_imagens:
   stage: build
