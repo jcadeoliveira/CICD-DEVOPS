@@ -3,8 +3,8 @@ include:
 
 stages:
   - test
-  - deploy
   - build
+  - deploy
 
 hello_job:
   stage: test
